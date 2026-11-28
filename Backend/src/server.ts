@@ -30,7 +30,6 @@ const allowedOrigins = [
 ];
 
 
-console.log("MONGODB_URI =", process.env.MONGODB_URI);
 
 
 const corsOptions = {
