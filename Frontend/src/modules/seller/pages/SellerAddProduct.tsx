@@ -183,8 +183,8 @@ export default function SellerAddProduct() {
   const [variations, setVariations] = useState<ProductVariation[]>([]);
   const [variationForm, setVariationForm] = useState({
     title: "",
-    price: "",
-    discPrice: "",
+    salePrice: "",
+    mrp: "",
     stock: "",
     status: "Available" as "Available" | "Sold out",
   });
@@ -381,16 +381,19 @@ export default function SellerAddProduct() {
   };
 
   const addVariation = () => {
-    if (!variationForm.title || !variationForm.price) { setUploadError("Fill in variation title and price"); return; }
-    const price = parseFloat(variationForm.price);
-    const discPrice = variationForm.discPrice === "" ? 0 : parseFloat(variationForm.discPrice);
+    if (!variationForm.title || !variationForm.salePrice) { setUploadError("Fill in variation title and price"); return; }
+    const salePrice = parseFloat(variationForm.salePrice);
+    const mrp = variationForm.mrp === "" ? 0 : parseFloat(variationForm.mrp);
     const stock = variationForm.stock === "" ? 0 : parseInt(variationForm.stock);
-    if (isNaN(price) || price <= 0) { setUploadError("Sale price must be greater than 0"); return; }
-    if (isNaN(discPrice) || discPrice < 0) { setUploadError("MRP cannot be negative"); return; }
+    if (isNaN(salePrice) || salePrice <= 0) { setUploadError("Sale price must be greater than 0"); return; }
+    if (isNaN(mrp) || mrp < 0) { setUploadError("MRP cannot be negative"); return; }
     if (isNaN(stock) || stock < 0) { setUploadError("Stock cannot be negative"); return; }
-    if (discPrice > price) { setUploadError("Discounted price cannot exceed sale price"); return; }
+    if (mrp > 0 && salePrice > mrp) { setUploadError("Sale price cannot be greater than MRP"); return; }
+    // Stored shape: `price` = MRP (strike-through), `discPrice` = selling price shown to customers
+    const price = mrp > 0 ? mrp : salePrice;
+    const discPrice = mrp > 0 ? salePrice : 0;
     setVariations([...variations, { title: variationForm.title, price, discPrice, stock, status: variationForm.status }]);
-    setVariationForm({ title: "", price: "", discPrice: "", stock: "", status: "Available" });
+    setVariationForm({ title: "", salePrice: "", mrp: "", stock: "", status: "Available" });
     setUploadError("");
   };
 
@@ -797,14 +800,14 @@ export default function SellerAddProduct() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-neutral-600 mb-1.5">Sale Price (₹) <span className="text-red-500">*</span></label>
-                      <input type="number" value={variationForm.price}
-                        onChange={(e) => setVariationForm({ ...variationForm, price: e.target.value.replace(/^0+(?=\d)/, "") })}
+                      <input type="number" value={variationForm.salePrice}
+                        onChange={(e) => setVariationForm({ ...variationForm, salePrice: e.target.value.replace(/^0+(?=\d)/, "") })}
                         placeholder="100" className="w-full px-3 py-2.5 text-sm border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-neutral-600 mb-1.5">MRP (₹)</label>
-                      <input type="number" value={variationForm.discPrice}
-                        onChange={(e) => setVariationForm({ ...variationForm, discPrice: e.target.value.replace(/^0+(?=\d)/, "") })}
+                      <input type="number" value={variationForm.mrp}
+                        onChange={(e) => setVariationForm({ ...variationForm, mrp: e.target.value.replace(/^0+(?=\d)/, "") })}
                         placeholder="120" className="w-full px-3 py-2.5 text-sm border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
                     </div>
                     <div>
@@ -836,8 +839,8 @@ export default function SellerAddProduct() {
                         <div key={idx} className="grid gap-2 items-center px-4 py-3 border-b border-neutral-100 last:border-none text-sm bg-white"
                           style={{ gridTemplateColumns: "1fr 1fr 1fr 80px 40px" }}>
                           <div className="font-semibold text-neutral-800">{v.title}</div>
-                          <div className="font-bold text-teal-700">₹{v.price}</div>
-                          <div className="text-neutral-400">{v.discPrice > 0 ? `₹${v.discPrice}` : "—"}</div>
+                          <div className="font-bold text-teal-700">₹{v.discPrice > 0 ? v.discPrice : v.price}</div>
+                          <div className="text-neutral-400">{v.discPrice > 0 ? `₹${v.price}` : "—"}</div>
                           <div className="text-neutral-600">{v.stock}</div>
                           <div>
                             <button type="button" onClick={() => removeVariation(idx)}

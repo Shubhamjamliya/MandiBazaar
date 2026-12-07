@@ -13,7 +13,6 @@ export default function Search() {
   const searchQuery = searchParams.get('q') || '';
   const [searchResults, setSearchResults] = useState<Product[]>([]);
   const [trendingItems, setTrendingItems] = useState<any[]>([]);
-  const [cookingIdeas, setCookingIdeas] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [contentLoading, setContentLoading] = useState(true);
 
@@ -57,7 +56,6 @@ export default function Search() {
         );
         if (response.success && response.data) {
           setTrendingItems(response.data.trending || []);
-          setCookingIdeas(response.data.cookingIdeas || []);
         }
       } catch (error) {
         console.error("Error fetching search initial content", error);
@@ -152,33 +150,6 @@ export default function Search() {
             </div>
           </div>
 
-          {/* Cooking ideas */}
-          {!contentLoading && cookingIdeas.length > 0 && (
-            <div className="px-4 md:px-6 lg:px-8 py-4 md:py-6">
-              <h2 className="text-lg md:text-2xl font-semibold text-neutral-900 mb-3 md:mb-6">Cooking ideas</h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-                {cookingIdeas.map((idea, idx) => (
-                  <div key={idea.id || idea._id || idx} className="relative rounded-lg overflow-hidden aspect-[4/3] bg-neutral-100 cursor-pointer" onClick={() => navigate(`/product/${idea.productId || idea.id}`)}>
-                    {idea.image && <img src={idea.image} alt={idea.title} className="w-full h-full object-cover" />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                    <div className="absolute bottom-2 left-2 right-2 text-white text-xs font-bold line-clamp-2">{idea.title}</div>
-                    <button className="absolute top-2 right-2 w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          fill="none"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </>
       )}
     </div>
